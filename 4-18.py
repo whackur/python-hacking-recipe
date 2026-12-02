@@ -1,5 +1,4 @@
 import socket
-import sys
 from time import time
 import asyncio
 from functools import partial
@@ -19,6 +18,7 @@ async def async_func():
 
 async def port_scan(port):
     tcp_request = partial(try_connect, port)
+    loop = asyncio.get_running_loop()
     resp = await loop.run_in_executor(None, tcp_request)
     return {"Port": port, "Open": resp[1], "Banner": resp[2]}
 
@@ -44,10 +44,6 @@ if __name__ == "__main__":
     begin = time()
     print(f"Target Address: {scan_target}")
     print(f"Target Ports: {ports}")
-    if sys.platform == "win32":
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(async_func())
-    loop.close()
+    asyncio.run(async_func())
     end = time()
     print(f"실행 시간: {end - begin}")

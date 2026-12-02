@@ -1,4 +1,3 @@
-import sys
 from time import time
 import asyncio
 from pythonping import ping
@@ -25,7 +24,7 @@ async def async_func():
 async def do_ping(ip):
     # 동기로 작성된 ping 함수를 비동기 코루틴으로 감쌌음
     # 키워드 인자 전달을 허용하지 않아서 partial 사용
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     ping_request = partial(ping, ip, timeout=1, count=1)
     resp = await loop.run_in_executor(None, ping_request)
     return {
@@ -37,10 +36,6 @@ async def do_ping(ip):
 
 if __name__ == "__main__":
     begin = time()
-    if sys.platform == "win32":
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(async_func())
-    loop.close()
+    asyncio.run(async_func())
     end = time()
     print(f"실행 시간: {end - begin}")
